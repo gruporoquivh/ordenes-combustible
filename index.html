@@ -1,0 +1,613 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Transporte: Órdenes de Combustible | Envío WhatsApp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: #f1f5f9;
+            padding: 1.5rem 1rem;
+            color: #0f172a;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        /* Tarjeta principal */
+        .card {
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .card-header {
+            background: #0f2b3d;
+            color: white;
+            padding: 1.5rem 1.8rem;
+        }
+
+        .card-header h1 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header h1::before {
+            content: "⛽";
+            font-size: 1.8rem;
+        }
+
+        .card-header p {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            margin-top: 0.5rem;
+        }
+
+        .card-body {
+            padding: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.4rem;
+        }
+
+        label {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #1e293b;
+        }
+
+        label i {
+            font-weight: normal;
+            font-size: 1rem;
+        }
+
+        input, .input-sim {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 1.2rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background: #fefefe;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+
+        .optional-badge {
+            font-size: 0.7rem;
+            background: #e2e8f0;
+            border-radius: 30px;
+            padding: 0.2rem 0.6rem;
+            font-weight: normal;
+            margin-left: 8px;
+            color: #334155;
+        }
+
+        .row-2cols {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .row-2cols .form-group {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        hr {
+            margin: 1.5rem 0;
+            border: none;
+            height: 2px;
+            background: linear-gradient(90deg, #e2e8f0, #cbd5e1, #e2e8f0);
+        }
+
+        /* Resumen y tickets */
+        .totals-box {
+            background: #f8fafc;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            margin: 1.5rem 0;
+            border: 1px solid #e2edf7;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 1.2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px dashed #cbd5e1;
+            margin-bottom: 1rem;
+        }
+
+        .ticket-breakdown {
+            background: #ffffffdd;
+            border-radius: 1rem;
+        }
+
+        .ticket-title {
+            font-weight: 700;
+            margin-bottom: 0.7rem;
+            font-size: 0.9rem;
+            color: #1e40af;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-ticket {
+            background: #0f2b3d;
+            color: white;
+            padding: 0.4rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .ticket-list {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 1.2rem;
+            font-family: monospace;
+            font-size: 0.95rem;
+            word-break: break-word;
+        }
+
+        .info-note {
+            font-size: 0.75rem;
+            color: #475569;
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.9rem 0.8rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: white;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-primary {
+            background: #25D366;
+            border: none;
+            color: white;
+            box-shadow: 0 4px 8px rgba(37, 211, 102, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: #20b859;
+            transform: scale(0.98);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid #3b82f6;
+            color: #1e40af;
+        }
+
+        .btn-outline:hover {
+            background: #eff6ff;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 0.75rem;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+            color: #5b6e8c;
+        }
+
+        @media (max-width: 520px) {
+            .card-body {
+                padding: 1.2rem;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h1>Órdenes de Combustible</h1>
+            <p>Envía pedidos a la gasolinera por WhatsApp · Cálculo de tickets (máx $9,990.00 MXN por ticket)</p>
+        </div>
+        <div class="card-body">
+            <form id="fuelOrderForm">
+                <div class="form-group">
+                    <label>🚛 Unidad de carga <span style="font-weight:normal;">(ej: TRACTO 101 / ECONOLINE)</span></label>
+                    <input type="text" id="unidad" placeholder="Ejemplo: Unidad 204 / Volvo FH16" required>
+                </div>
+
+                <div class="row-2cols">
+                    <div class="form-group">
+                        <label>⛽ Cantidad (litros)</label>
+                        <input type="number" id="litros" step="0.001" placeholder="Ej: 965" value="965" required>
+                    </div>
+                    <div class="form-group">
+                        <label>💰 Precio x litro (MXN)</label>
+                        <input type="number" id="precio" step="0.01" placeholder="Ej: 25.99" value="25.99" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>👨‍✈️ Nombre del operador</label>
+                    <input type="text" id="operador" placeholder="Ej: Juan Pérez" required>
+                </div>
+
+                <div class="form-group">
+                    <label>🚛 Placa <span class="optional-badge">Opcional</span></label>
+                    <input type="text" id="placa" placeholder="Ej: 123ABC / 45D-789">
+                </div>
+            </form>
+
+            <!-- Panel dinámico de total y tickets -->
+            <div class="totals-box">
+                <div class="total-row">
+                    <span>💰 TOTAL A PAGAR:</span>
+                    <strong id="totalDisplay">$0.00 MXN</strong>
+                </div>
+                <div class="ticket-breakdown">
+                    <div class="ticket-title">
+                        <span>🎫 🧾</span> 
+                        <span>Desglose de tickets (máx $9,990.00 c/u)</span>
+                    </div>
+                    <div id="ticketSummaryBox" class="ticket-list">
+                        ⚡ Ingresa litros y precio para ver los tickets
+                    </div>
+                    <div class="info-note">
+                        <span>🔹<strong>Regla:</strong> cada ticket máx $9,990.00 MXN</span>
+                        <span>🔹La gasolinera usará estos tickets para la carga</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button id="sendWhatsAppBtn" class="btn btn-primary">📲 Enviar orden por WhatsApp</button>
+                <button id="resetExampleBtn" class="btn btn-outline">✍️ Ejemplo: 965L / $25.99</button>
+            </div>
+            <div id="formAlert" class="error-message" style="margin-top: 12px;"></div>
+        </div>
+    </div>
+    <footer>
+        ✅ Los tickets generados respetan el tope de $9,990.00 MXN. El mensaje incluye el detalle completo para despachadores.
+    </footer>
+</div>
+
+<script>
+    // --- Helper: cálculo exacto en centavos para evitar errores de redondeo ---
+    const MAX_TICKET_IMPORTE = 9990.00;   // 9990 pesos máximos por ticket
+    const MAX_TICKET_CENTS = 999000;      // en centavos
+
+    /**
+     * Obtiene el desglose de tickets según el importe total (en pesos)
+     * Retorna { fullCount: number, remainderAmount: number, ticketsArray: number[] }
+     */
+    function calcularDesgloseTickets(totalPesos) {
+        if (isNaN(totalPesos) || totalPesos <= 0) {
+            return { fullCount: 0, remainderAmount: 0, ticketsArray: [] };
+        }
+        const totalCents = Math.round(totalPesos * 100);
+        if (totalCents <= 0) return { fullCount: 0, remainderAmount: 0, ticketsArray: [] };
+        
+        const fullCount = Math.floor(totalCents / MAX_TICKET_CENTS);
+        const remainderCents = totalCents % MAX_TICKET_CENTS;
+        
+        const ticketsArray = [];
+        for (let i = 0; i < fullCount; i++) {
+            ticketsArray.push(MAX_TICKET_IMPORTE);
+        }
+        let remainderAmount = 0;
+        if (remainderCents > 0) {
+            remainderAmount = remainderCents / 100;
+            ticketsArray.push(remainderAmount);
+        }
+        return {
+            fullCount: fullCount,
+            remainderAmount: remainderAmount,
+            ticketsArray: ticketsArray,
+            totalCents: totalCents
+        };
+    }
+
+    /**
+     * Genera string legible del desglose tipo:
+     * "3 tickets: 2x $9,990.00 y 1x $5,100.35"
+     * o "1 ticket de $5,432.10" (si menor a 9990)
+     */
+    function formatearDesgloseTexto(fullCount, remainderAmount) {
+        if (fullCount === 0 && remainderAmount === 0) return "Sin tickets (total cero)";
+        const formatter = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2 });
+        const maxTicketFormatted = formatter.format(MAX_TICKET_IMPORTE);
+        
+        if (fullCount > 0 && remainderAmount > 0) {
+            const remainderFormatted = formatter.format(remainderAmount);
+            return `${fullCount} ticket${fullCount > 1 ? 's' : ''} de ${maxTicketFormatted} y 1 ticket por ${remainderFormatted}`;
+        } else if (fullCount > 0 && remainderAmount === 0) {
+            return `${fullCount} ticket${fullCount > 1 ? 's' : ''} de ${maxTicketFormatted}`;
+        } else if (fullCount === 0 && remainderAmount > 0) {
+            return `1 ticket de ${formatter.format(remainderAmount)}`;
+        }
+        return "Sin tickets válidos";
+    }
+
+    /**
+     * Obtener todos los datos del formulario y validar
+     */
+    function obtenerDatosFormulario() {
+        const unidad = document.getElementById('unidad').value.trim();
+        const litrosRaw = document.getElementById('litros').value;
+        const operador = document.getElementById('operador').value.trim();
+        const placa = document.getElementById('placa').value.trim();
+        const precioRaw = document.getElementById('precio').value;
+
+        if (!unidad) return { error: "Por favor ingresa la UNIDAD de carga" };
+        if (!operador) return { error: "Nombre del operador es obligatorio" };
+        
+        const litros = parseFloat(litrosRaw);
+        const precio = parseFloat(precioRaw);
+        
+        if (isNaN(litros) || litros <= 0) return { error: "La cantidad de litros debe ser mayor a 0" };
+        if (isNaN(precio) || precio <= 0) return { error: "El precio por litro debe ser mayor a 0" };
+        
+        const total = litros * precio;
+        if (total <= 0) return { error: "El total a pagar debe ser positivo" };
+        
+        // Redondeo a 2 decimales comercial
+        const totalRounded = Math.round(total * 100) / 100;
+        
+        return {
+            unidad,
+            litros: litros,
+            operador,
+            placa: placa || "Sin especificar",
+            precio: precio,
+            total: totalRounded,
+            litrosRaw: litros,
+            error: null
+        };
+    }
+
+    // Actualizar interfaz con el cálculo de tickets y total
+    function actualizarResumenYTickets() {
+        const datos = obtenerDatosFormulario();
+        const totalSpan = document.getElementById('totalDisplay');
+        const ticketBox = document.getElementById('ticketSummaryBox');
+        const alertDiv = document.getElementById('formAlert');
+        
+        if (datos.error) {
+            totalSpan.innerText = `$0.00 MXN`;
+            ticketBox.innerHTML = `⚠️ ${datos.error}`;
+            alertDiv.innerText = datos.error;
+            return;
+        }
+        
+        alertDiv.innerText = "";
+        const total = datos.total;
+        const formatterMoneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2 });
+        totalSpan.innerText = formatterMoneda.format(total);
+        
+        // Calcular tickets
+        const { fullCount, remainderAmount, ticketsArray } = calcularDesgloseTickets(total);
+        const descTexto = formatearDesgloseTexto(fullCount, remainderAmount);
+        
+        // Mostrar también lista de importes individuales (más visual)
+        let listaHtml = `<div style="margin-bottom:8px;"><strong>📌 ${descTexto}</strong></div>`;
+        if (ticketsArray.length > 0) {
+            listaHtml += `<div style="font-size:0.85rem; background:#eef2ff; padding: 0.6rem; border-radius: 1rem; margin-top: 8px;">`;
+            listaHtml += `🧾 <strong>Importes por ticket:</strong><br>`;
+            ticketsArray.forEach((amt, idx) => {
+                listaHtml += `• Ticket ${idx+1}: ${formatterMoneda.format(amt)}<br>`;
+            });
+            listaHtml += `</div>`;
+        } else {
+            listaHtml += `<div>⚠️ No se generaron tickets (total inválido)</div>`;
+        }
+        
+        // Guardar datos del desglose en atributos data para usarlos en el mensaje
+        ticketBox.innerHTML = listaHtml;
+        
+        // Almacenar metadatos en un dataset global para construir el mensaje con detalles exactos
+        window._lastTicketMeta = {
+            fullCount,
+            remainderAmount,
+            ticketsArray,
+            total,
+            descTexto
+        };
+    }
+    
+    // Construir mensaje para WhatsApp con todos los requerimientos (incluye el desglose exacto)
+    function construirMensajeWhatsApp() {
+        const datos = obtenerDatosFormulario();
+        if (datos.error) {
+            alert(`❌ No se puede enviar: ${datos.error}`);
+            return null;
+        }
+        
+        // Asegurar que tenemos datos actualizados de tickets (recálculo fino)
+        const total = datos.total;
+        const { fullCount, remainderAmount, ticketsArray } = calcularDesgloseTickets(total);
+        const formatterMoneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2 });
+        const maxTicketFormatted = formatterMoneda.format(MAX_TICKET_IMPORTE);
+        
+        // Crear texto de desglose detallado
+        let desgloseTicketStr = "";
+        if (fullCount > 0 && remainderAmount > 0) {
+            desgloseTicketStr = `${fullCount} ticket(s) de ${maxTicketFormatted} + 1 ticket de ${formatterMoneda.format(remainderAmount)}`;
+        } else if (fullCount > 0 && remainderAmount === 0) {
+            desgloseTicketStr = `${fullCount} ticket(s) de ${maxTicketFormatted}`;
+        } else if (fullCount === 0 && remainderAmount > 0) {
+            desgloseTicketStr = `1 ticket de ${formatterMoneda.format(remainderAmount)}`;
+        } else {
+            desgloseTicketStr = "Sin tickets generados (revisar total)";
+        }
+        
+        // listado opcional de tickets detallado compacto
+        let ticketsDetalle = "";
+        if (ticketsArray.length > 0 && ticketsArray.length <= 6) {
+            ticketsDetalle = ticketsArray.map((v, idx) => `Ticket${idx+1}: ${formatterMoneda.format(v)}`).join(" · ");
+        } else if (ticketsArray.length > 6) {
+            ticketsDetalle = `${fullCount} tickets de ${maxTicketFormatted}` + (remainderAmount > 0 ? ` + 1 ticket de ${formatterMoneda.format(remainderAmount)}` : "");
+        } else {
+            ticketsDetalle = desgloseTicketStr;
+        }
+        
+        const placaText = (datos.placa && datos.placa !== "Sin especificar") ? datos.placa : "Sin placa";
+        
+        // Formato profesional para gasolinera y despachadores
+        const mensaje = `⛽ *ORDEN DE CARGA DE COMBUSTIBLE* ⛽
+        
+🚛 *UNIDAD:* ${datos.unidad}
+📊 *LITROS SOLICITADOS:* ${datos.litros.toFixed(3)} L
+💰 *PRECIO POR LITRO:* ${formatterMoneda.format(datos.precio)}
+🧾 *TOTAL A PAGAR:* ${formatterMoneda.format(total)}
+👨‍✈️ *OPERADOR:* ${datos.operador}
+🚘 *PLACA:* ${placaText}
+
+🎫 *DESGLOSE DE TICKETS (máx $9,990.00 c/u):*
+${desgloseTicketStr}
+📌 Detalle: ${ticketsDetalle}
+
+✅ *INSTRUCCIONES:* Favor de reenviar a los despachadores. Estar atentos a la llegada de la unidad y confirmar la carga según los tickets generados.
+🔹 Total de tickets a emitir: ${ticketsArray.length}`;
+        
+        return mensaje;
+    }
+    
+    // Función para enviar a WhatsApp (abrir enlace)
+   function enviarPorWhatsApp() {
+    const mensaje = construirMensajeWhatsApp();
+    if (!mensaje) return;
+
+    // NÚMERO FIJO DE LA GASOLINERA (Ejemplo México: 52 + 10 dígitos)
+    const numeroGasolinera = "528685715801";  // <--- CÁMBIALO AQUÍ
+    const textoCodificado = encodeURIComponent(mensaje);
+    const whatsappUrl = `https://wa.me/${numeroGasolinera}?text=${textoCodificado}`;
+
+    window.open(whatsappUrl, '_blank');
+}
+    
+    // Precargar ejemplo clásico 965 litros / 25.99
+    function cargarEjemplo() {
+        document.getElementById('unidad').value = "Tracto MEGA 101";
+        document.getElementById('litros').value = "965";
+        document.getElementById('precio').value = "25.99";
+        document.getElementById('operador').value = "Roberto Gutiérrez";
+        document.getElementById('placa').value = "76-ABC4";
+        actualizarResumenYTickets();
+    }
+    
+    // Listeners y eventos iniciales
+    document.addEventListener('DOMContentLoaded', () => {
+        // Elementos que disparan recalculo
+        const inputs = ['unidad', 'litros', 'precio', 'operador', 'placa'];
+        inputs.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', () => actualizarResumenYTickets());
+                el.addEventListener('change', () => actualizarResumenYTickets());
+            }
+        });
+        
+        // Botón enviar WhatsApp
+        const btnSend = document.getElementById('sendWhatsAppBtn');
+        if (btnSend) {
+            btnSend.addEventListener('click', (e) => {
+                e.preventDefault();
+                enviarPorWhatsApp();
+            });
+        }
+        
+        // Botón ejemplo
+        const btnExample = document.getElementById('resetExampleBtn');
+        if (btnExample) {
+            btnExample.addEventListener('click', (e) => {
+                e.preventDefault();
+                cargarEjemplo();
+            });
+        }
+        
+        // Cálculo inicial
+        actualizarResumenYTickets();
+        
+        // Si campos requeridos están vacíos, mostrar ayuda pero igual recalcular
+        if (!document.getElementById('unidad').value) {
+            document.getElementById('unidad').placeholder = "Ej: Unidad 204 - Necesario";
+        }
+        if (!document.getElementById('operador').value) {
+            document.getElementById('operador').placeholder = "Nombre del operador";
+        }
+    });
+    
+    // Validación extra para valores extremos (por si litros genera ticket masivo sin problemas)
+    window.addEventListener('load', () => {
+        // opcional: si se quiere poner algún placeholder por defecto
+        if (!document.getElementById('operador').value) {
+            document.getElementById('operador').value = "";
+        }
+        actualizarResumenYTickets();
+    });
+</script>
+</body>
+</html>
